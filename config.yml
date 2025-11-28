@@ -1,0 +1,8 @@
+database:
+  username: "test"
+  password: "test"
+  name: "tests"
+  host: 127.0.0.1
+  port: 5432
+web:
+  port: 8080

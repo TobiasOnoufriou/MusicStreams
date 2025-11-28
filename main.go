@@ -1,0 +1,9 @@
+package main
+
+import (
+	"music/cmd"
+)
+
+func main() {
+	cmd.InitRoutes()
+}
