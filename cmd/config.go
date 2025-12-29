@@ -2,7 +2,9 @@ package cmd
 
 import (
 	"log"
+	"music/src/auth"
 	"music/src/database/sql"
+	"music/src/music"
 	"os"
 
 	"github.com/goccy/go-yaml"
@@ -10,7 +12,9 @@ import (
 
 // Config
 type Config struct {
-	*sql.Config `yaml:"database"`
+	sql   *sql.Config   `yaml:"database"`
+	music *music.Config `yaml:"music"`
+	auth  *auth.Config  `yaml:"auth"`
 }
 
 func NewConfig() *Config {

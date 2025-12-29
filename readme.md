@@ -9,6 +9,11 @@
 5. `golangci-lint run` to run linter on project.
 
 
+How to Run Database
+
+docker run --name music-server -p 5433:5434 -e POSTGRES_PASSWORD=p0w3rfuL POSTGRES_USER=test POSTGRES_DB=music rd -d postgres
+
+
 Today
 We essentially got everything running end-to-end, where pings to the endpoint can be sent.
 
@@ -21,10 +26,10 @@ Next:
 [] - Needs to add implementation for uploading a file, this could be something to do with streams
 [] - Same vice versa with downloading
 
-
-
 [] AWS EKS Initilaised using terraform.
 [] Build into dockerfile.
-[] - Setup github actions to deploy/use tags.
+[] - Setup github actions to deploy/use tags. 
 
 [] Extended goal - Use a OAUTH oidc for some auth to use the endpoints.
+
+[] - We need Auth0.

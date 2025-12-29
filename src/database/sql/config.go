@@ -5,7 +5,7 @@ type Config struct {
 	Password string `yaml:"password"`
 	Name     string `yaml:"name"`
 	Host     string `yaml:"host"`
-	Port     string `yaml:"port"`
+	Port     uint16 `yaml:"port"`
 }
 
 // func (c *Config) NewDatabaseConfig() *Config {

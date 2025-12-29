@@ -4,6 +4,7 @@ import (
 	"music/src/models"
 )
 
-func GetMusic() *models.Music {
+func (s *Datastore) GetMusic() *models.Music {
+	s.GetMusic()
 	return nil
 }
