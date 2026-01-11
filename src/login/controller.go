@@ -32,5 +32,20 @@ func (c Controller) Login(ctx *gin.Context) {
 	}
 
 	c.s.Login(ctx, req)
-	return // Success
+	//return // Success
+}
+
+func (c Controller) Create(ctx *gin.Context) {
+	var req viewmodels.User
+
+	if err := ctx.ShouldBindJSON(&req); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{
+			"error":   "Invalid request formation",
+			"details": err.Error(),
+		})
+		return
+	}
+
+	c.s.Register(ctx, req)
+
 }

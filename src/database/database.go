@@ -9,41 +9,44 @@ import (
 )
 
 type Database struct {
-	config     *sql.Config
-	Connection *pgx.Conn
-	DataAccess
+	config *sql.Config
+	Transaction
 }
 
 type DataAccess interface {
 	GetMusic() *models.Music
+	GetUserByEmail(email string) *models.User
 }
 
 type Transaction interface {
-	InsertMusic(*models.Music)
+	InsertMusic(m *models.Music)
+	InsertUser(u *models.User)
 	DataAccess
 }
 
 func NewDatabase(c *sql.Config) *Database {
-	return &Database{
-		config: c,
-	}
-}
-
-func (d *Database) Connect() *pgx.Conn {
-	// pgUrl := "postgres://test:password@localhost:5432/database_name"
-
+	// TODO: Make better currently doesn't actually do any transactional stuff.
 	conf := pgx.ConnConfig{
-		User:     d.config.Name,
-		Password: d.config.Password,
-		Host:     d.config.Host,
-		Port:     d.config.Port,
+		User:     c.Username,
+		Database: c.Name,
+		Password: c.Password,
+		Host:     c.Host,
+		Port:     c.Port,
 	}
+
 	conn, err := pgx.Connect(conf)
 	if err != nil {
-		// TODO: Add error handling.
 		fmt.Errorf("fuck bro we cant connect!", err)
 		return nil
 	}
 
-	return conn
+	ds, err := sql.NewDatastore(conn)
+	if err != nil {
+		fmt.Errorf("Cannot connect!", err)
+	}
+
+	return &Database{
+		config:      c,
+		Transaction: ds,
+	}
 }

@@ -3,11 +3,14 @@ package login
 import (
 	"crypto/rand"
 	"encoding/base64"
+	"log"
 	"music/src/auth"
 	"music/src/database"
 	"music/src/viewmodels"
 	"net/http"
 
+	"github.com/auth0/go-auth0/v2/authentication"
+	authdatabase "github.com/auth0/go-auth0/v2/authentication/database"
 	"github.com/coreos/go-oidc/v3/oidc"
 	"github.com/gin-contrib/sessions"
 	"github.com/gin-gonic/gin"
@@ -46,6 +49,38 @@ func (s *Service) Login(ctx *gin.Context, u viewmodels.User) {
 	}
 
 	ctx.Redirect(http.StatusTemporaryRedirect, s.auth.AuthCodeURL(state, oidc.Nonce(nonce)))
+}
+
+func (s *Service) Register(ctx *gin.Context, u viewmodels.User) {
+	authAPI, err := authentication.New(
+		ctx,
+		"https://dev-xcts13bpnw56zu4z.us.auth0.com",
+		authentication.WithClientID(s.auth.ClientID),
+		authentication.WithClientSecret(s.auth.ClientSecret),
+	)
+
+	if err != nil {
+		// Don't do log.Fatalf kills the app
+		log.Fatalf("failed to initialise the Auth0 authentication api")
+		return
+	}
+
+	userData := authdatabase.SignupRequest{
+		Connection: "Username-Password-Authentication",
+		Username:   u.Username,
+		Password:   u.Password,
+		Email:      u.Email,
+	}
+
+	_, err = authAPI.Database.Signup(ctx, userData)
+	if err != nil {
+		//log.Fatalf("Could not create new user")
+		return
+	}
+
+	user := u.ToAPI()
+
+	s.db.InsertUser(user)
 }
 
 func generateRandomState() (string, error) {

@@ -5,6 +5,13 @@ import (
 )
 
 func (s *Datastore) GetMusic() *models.Music {
-	s.GetMusic()
+	s.Conn.Exec("SELECT")
 	return nil
+}
+
+func (s *Datastore) InsertMusic(m *models.Music) {
+	//query := `INSERT INTO Music(MusicID,  )`
+
+	// TODO: For now just do the atomic insert then move to a Transactional Insert within refactor when all is working
+	s.Conn.Exec("INSERT")
 }
