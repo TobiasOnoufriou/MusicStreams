@@ -5,11 +5,13 @@ import (
 	"io"
 	"mime/multipart"
 	"music/src/database"
+	"music/src/models"
 	"os"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/config"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
+	uuid "github.com/jackc/pgx/pgtype/ext/gofrs-uuid"
 )
 
 type Service struct {
@@ -62,6 +64,13 @@ func (s *Service) UploadMusicFile(ctx context.Context, f *multipart.FileHeader) 
 	if err != nil {
 		return false
 	}
+
+	m := &models.Music{
+		UserID:         uuid.UUID{},
+		MusicReference: f.Filename,
+	}
+
+	s.db.InsertMusic(m)
 
 	// The filename will probably want written to the database, with real name and serverside name.
 	// So far this should save locally I think

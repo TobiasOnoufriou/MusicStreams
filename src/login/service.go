@@ -79,7 +79,6 @@ func (s *Service) Register(ctx *gin.Context, u viewmodels.User) {
 	}
 
 	user := u.ToAPI()
-
 	s.db.InsertUser(user)
 }
 

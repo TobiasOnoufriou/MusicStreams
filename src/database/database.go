@@ -36,13 +36,13 @@ func NewDatabase(c *sql.Config) *Database {
 
 	conn, err := pgx.Connect(conf)
 	if err != nil {
-		fmt.Errorf("fuck bro we cant connect!", err)
+		fmt.Errorf("Cannot connect to databse %v", err)
 		return nil
 	}
 
 	ds, err := sql.NewDatastore(conn)
 	if err != nil {
-		fmt.Errorf("Cannot connect!", err)
+		fmt.Errorf("Cannot create new datastore %v", err)
 	}
 
 	return &Database{
