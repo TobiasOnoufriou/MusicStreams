@@ -22,7 +22,9 @@ func NewController(s *Service, db *database.Database) *Controller {
 
 // Create this will create a new music file to be uploaded to the
 func (c Controller) Create(ctx *gin.Context) {
-	if sessions.Default(ctx).Get("profile") == nil {
+	sessions := sessions.Default(ctx)
+
+	if sessions.Get("profile") == nil {
 		ctx.Redirect(http.StatusSeeOther, "/")
 		return
 	}

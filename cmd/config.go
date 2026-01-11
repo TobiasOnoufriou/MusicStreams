@@ -12,21 +12,21 @@ import (
 
 // Config
 type Config struct {
-	sql   *sql.Config   `yaml:"database"`
-	music *music.Config `yaml:"music"`
-	auth  *auth.Config  `yaml:"auth"`
+	Database *sql.Config   `yaml:"database"`
+	Music    *music.Config `yaml:"music"`
+	Auth     *auth.Config  `yaml:"auth"`
 }
 
 func NewConfig() *Config {
 	var c Config
 	file, err := os.ReadFile("config.yml")
 	if err != nil {
-		log.Fatalf("Error finding config %w", err)
+		log.Fatalf("Error finding config %v", err)
 	}
 
 	err = yaml.Unmarshal(file, &c)
 	if err != nil {
-		log.Fatalf("Error unmarshalling %w", err)
+		log.Fatalf("Error unmarshalling %v", err)
 	}
 
 	return &c
