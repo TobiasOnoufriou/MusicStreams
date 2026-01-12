@@ -11,8 +11,7 @@ import (
 
 	"github.com/auth0/go-auth0/v2/authentication"
 	authdatabase "github.com/auth0/go-auth0/v2/authentication/database"
-	"github.com/coreos/go-oidc/v3/oidc"
-	"github.com/gin-contrib/sessions"
+	"github.com/auth0/go-auth0/v2/authentication/oauth"
 	"github.com/gin-gonic/gin"
 )
 
@@ -29,26 +28,48 @@ func NewService(db *database.Database, auth *auth.Authenticator) *Service {
 }
 
 func (s *Service) Login(ctx *gin.Context, u viewmodels.User) {
-	state, err := generateRandomState()
+	// state, err := generateRandomState()
+	// if err != nil {
+	// 	ctx.String(http.StatusInternalServerError, err.Error())
+	// 	return
+	// }
+
+	// _, err := generateRandomState()
+	// if err != nil {
+	// 	ctx.String(http.StatusInternalServerError, err.Error())
+	// 	return
+	// }
+
+	authClient, err := authentication.New(
+		ctx,
+		"https://dev-xcts13bpnw56zu4z.us.auth0.com",
+		authentication.WithClientID(s.auth.ClientID),
+		authentication.WithClientSecret(s.auth.ClientSecret),
+	)
+
+	token, err := authClient.OAuth.LoginWithPassword(ctx,
+		oauth.LoginWithPasswordRequest{
+			Username: u.Username,
+			Password: u.Password,
+			Scope:    "openid profile email offline_access",
+		},
+		oauth.IDTokenValidationOptions{},
+	)
+
 	if err != nil {
-		ctx.String(http.StatusInternalServerError, err.Error())
 		return
 	}
 
-	nonce, err := generateRandomState()
-	if err != nil {
-		ctx.String(http.StatusInternalServerError, err.Error())
-		return
-	}
+	ctx.JSON(http.StatusOK, token)
 
-	session := sessions.Default(ctx)
-	session.Set("state", state)
-	if err := session.Save(); err != nil {
-		ctx.String(http.StatusInternalServerError, err.Error())
-		return
-	}
+	// session := sessions.Default(ctx)
+	// session.Set("state", state)
+	// if err := session.Save(); err != nil {
+	// 	ctx.String(http.StatusInternalServerError, err.Error())
+	// 	return
+	// }
 
-	ctx.Redirect(http.StatusTemporaryRedirect, s.auth.AuthCodeURL(state, oidc.Nonce(nonce)))
+	// ctx.Redirect(http.StatusTemporaryRedirect, s.auth.AuthCodeURL(state, oidc.Nonce(nonce)))
 }
 
 func (s *Service) Register(ctx *gin.Context, u viewmodels.User) {
