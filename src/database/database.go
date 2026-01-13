@@ -5,8 +5,8 @@ import (
 	"music/src/database/sql"
 	"music/src/models"
 
+	"github.com/google/uuid"
 	"github.com/jackc/pgx"
-	uuid "github.com/jackc/pgx/pgtype/ext/gofrs-uuid"
 )
 
 type Database struct {
@@ -18,6 +18,7 @@ type DataAccess interface {
 	GetMusicByUserID(userID uuid.UUID) []*models.Music
 	GetMusicByReference(reference string) *models.Music
 	GetUserByEmail(email string) *models.User
+	GetUserByAuthID(userID string) *models.User
 }
 
 type Transaction interface {

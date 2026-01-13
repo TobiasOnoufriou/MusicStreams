@@ -4,8 +4,8 @@ import (
 	"errors"
 	"music/src/models"
 
+	"github.com/google/uuid"
 	"github.com/jackc/pgx"
-	uuid "github.com/jackc/pgx/pgtype/ext/gofrs-uuid"
 )
 
 func (s *Datastore) GetMusicByUserID(userID uuid.UUID) []*models.Music {
@@ -14,6 +14,7 @@ func (s *Datastore) GetMusicByUserID(userID uuid.UUID) []*models.Music {
 	if err != nil {
 		return nil
 	}
+
 	defer rows.Close()
 
 	for rows.Next() {

@@ -7,7 +7,3 @@ type Config struct {
 	Host     string `yaml:"host"`
 	Port     uint16 `yaml:"port"`
 }
-
-// func (c *Config) NewDatabaseConfig() *Config {
-// 	return &Config{}
-// }

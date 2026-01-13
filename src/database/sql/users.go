@@ -23,3 +23,13 @@ func (s *Datastore) GetUserByEmail(email string) *models.User {
 
 	return &u
 }
+
+func (s *Datastore) GetUserByAuthID(userID string) *models.User {
+	var u models.User
+	err := s.Conn.QueryRow(`SELECT id, username, email, auth_sub FROM users WHERE auth_sub = $1`, userID).Scan(&u.UserID, &u.Username, &u.Email, &u.AuthSub)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil
+	}
+
+	return &u
+}

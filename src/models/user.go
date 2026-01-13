@@ -1,6 +1,6 @@
 package models
 
-import uuid "github.com/jackc/pgx/pgtype/ext/gofrs-uuid"
+import "github.com/google/uuid"
 
 type User struct {
 	UserID   uuid.UUID `db:"id"`
