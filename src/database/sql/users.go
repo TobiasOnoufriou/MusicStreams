@@ -8,7 +8,7 @@ import (
 )
 
 func (s *Datastore) InsertUser(u *models.User) {
-	_, err := s.Conn.Exec("INSERT INTO users(username, email) VALUES ($1, $2)", u.Username, u.Email)
+	_, err := s.Conn.Exec("INSERT INTO users(username, email, auth_sub) VALUES ($1, $2, $3)", u.Username, u.Email, u.AuthSub)
 	if err != nil {
 		return
 	}

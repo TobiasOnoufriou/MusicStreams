@@ -1,17 +1,46 @@
 package cmd
 
 import (
+	"encoding/json"
+	"errors"
 	"fmt"
 	"log"
 	"music/src/auth"
 	"music/src/login"
 	"music/src/music"
 	"net/http"
+	"net/url"
+	"time"
 
+	jwtmiddleware "github.com/auth0/go-jwt-middleware/v2"
+	"github.com/auth0/go-jwt-middleware/v2/jwks"
+	"github.com/auth0/go-jwt-middleware/v2/validator"
 	"github.com/gin-contrib/sessions"
 	"github.com/gin-contrib/sessions/cookie"
 	"github.com/gin-gonic/gin"
 )
+
+var customErrorHandler jwtmiddleware.ErrorHandler = func(w http.ResponseWriter, r *http.Request, err error) {
+	w.Header().Set("Content-Type", "application/json")
+
+	var status int
+	var message string
+
+	switch {
+	case errors.Is(err, jwtmiddleware.ErrJWTMissing):
+		status = http.StatusForbidden // or keep 401 if you prefer semantic correctness
+		message = "JWT token is missing"
+	case errors.Is(err, jwtmiddleware.ErrJWTInvalid):
+		status = http.StatusForbidden
+		message = "JWT token is invalid or expired"
+	default:
+		status = http.StatusForbidden
+		message = "Authentication failed"
+	}
+
+	w.WriteHeader(status)
+	json.NewEncoder(w).Encode(map[string]string{"error": message})
+}
 
 func InitRoutes() {
 	config := NewConfig()
@@ -25,7 +54,8 @@ func InitRoutes() {
 
 	deps := NewDependencies(db, auth)
 
-	store := cookie.NewStore([]byte(""))
+	// May not need this cookie for what i'm doing
+	store := cookie.NewStore([]byte(config.Auth.CookieSecret))
 	store.Options(sessions.Options{
 		Path:     "/",
 		MaxAge:   86400 * 7,
@@ -33,21 +63,52 @@ func InitRoutes() {
 		SameSite: http.SameSiteLaxMode,
 	})
 
+	issuerUrl, _ := url.Parse(config.Auth.DomainURL)
+	provider := jwks.NewCachingProvider(issuerUrl, 5*time.Minute)
+	keyFunc := provider.KeyFunc
+
+	v, err := validator.New(
+		keyFunc,
+		validator.RS256,
+		config.Auth.DomainURL,
+		[]string{config.Auth.AudienceURL},
+		validator.WithAllowedClockSkew(30*time.Second),
+	)
+	if err != nil {
+		log.Fatalf("Failed to create validator: %v", err)
+	}
+
+	middleware := jwtmiddleware.New(v.ValidateToken, jwtmiddleware.WithErrorHandler(customErrorHandler))
+
 	r := gin.Default()
 	r.Use(sessions.Sessions("music-store", store))
 
-	r.GET("/check", func(c *gin.Context) {
-		session := sessions.Default(c)
-		if profile := session.Get("profile"); profile == nil {
-			c.JSON(401, gin.H{"error": "not authenticated"})
-			return
-		}
-	})
-
-	music.SetRouter(r, deps.GetMusic(), db)
+	protected := r.Group("/api/v1", AuthMiddleware(middleware))
+	music.SetRouter(protected, deps.GetMusic(), db)
 	login.SetRouter(r, deps.GetLogin(), db)
 
 	if err := r.Run(); err != nil {
 		log.Fatalf("Error running gin router %w", err)
+	}
+}
+
+func AuthMiddleware(middleware *jwtmiddleware.JWTMiddleware) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		next := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			log.Println("Token validated")
+			if token, ok := r.Context().Value(jwtmiddleware.ContextKey{}).(*validator.ValidatedClaims); ok {
+				c.Set("jwt_claims", token.CustomClaims)
+			}
+
+			c.Next()
+		})
+
+		handler := middleware.CheckJWT(next)
+		handler.ServeHTTP(c.Writer, c.Request)
+
+		if _, exists := c.Get("jwt_claims"); !exists {
+			c.Abort()
+			return
+		}
 	}
 }

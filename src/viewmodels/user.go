@@ -8,9 +8,10 @@ type User struct {
 	Username string `json:"username"`
 }
 
-func (u User) ToAPI() *models.User {
+func (u User) ToAPI(authUserID string) *models.User {
 	return &models.User{
 		Email:    u.Email,
 		Username: u.Username,
+		AuthSub:  authUserID,
 	}
 }
