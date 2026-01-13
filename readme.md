@@ -1,7 +1,7 @@
 [![Go](https://github.com/TobiasOnoufriou/MusicStreams/actions/workflows/go.yml/badge.svg?branch=main)](https://github.com/TobiasOnoufriou/MusicStreams/actions/workflows/go.yml)
 ## What is this project
 
-A backend-focused application designed to securely store and retrieve files in Amazon S3, using Auth0 for user authentication and built with Go.
+A backend-focused application designed to securely store and retrieve files in Amazon S3, using Auth0 for user authentication and built with Go. Intended to be expanded on for future projects.
 
 ## Installation and Setup 
 
