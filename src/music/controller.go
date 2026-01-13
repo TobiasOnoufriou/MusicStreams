@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+	"github.com/google/uuid"
 )
 
 type Controller struct {
@@ -23,20 +24,32 @@ func NewController(s *Service, db *database.Database) *Controller {
 func (c Controller) Create(ctx *gin.Context) {
 	file, err := ctx.FormFile("audio-file")
 	if err != nil {
-		// Do some ctx. error shit.
+		ctx.AbortWithStatus(http.StatusInternalServerError)
 	}
 
 	status := c.s.UploadMusicFile(ctx, file)
-	// In here we want to implement uploading a music file. to an S3 bucket and then pulling it out.
 	if !status {
 		ctx.String(http.StatusBadRequest, "File Failed Uploading")
 		return
 	}
 	ctx.String(http.StatusOK, "File Uploaded")
-	return
+}
+
+func (c Controller) GetAll(ctx *gin.Context) {
+	music := c.s.GetMany(ctx)
+	ctx.JSON(http.StatusOK, music)
 }
 
 // Stream ...
 func (c Controller) Stream(ctx *gin.Context) {
+	id := ctx.Param("id")
+	musicID, err := uuid.Parse(id)
+	if err != nil {
+		ctx.AbortWithStatus(http.StatusBadRequest)
+	}
 
+	url := c.s.Stream(ctx, musicID)
+	ctx.JSON(http.StatusOK, gin.H{
+		"url": url,
+	})
 }

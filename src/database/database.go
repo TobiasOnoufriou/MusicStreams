@@ -16,7 +16,7 @@ type Database struct {
 
 type DataAccess interface {
 	GetMusicByUserID(userID uuid.UUID) []*models.Music
-	GetMusicByReference(reference string) *models.Music
+	GetMusicByMusicID(reference uuid.UUID) *models.Music
 	GetUserByEmail(email string) *models.User
 	GetUserByAuthID(userID string) *models.User
 }

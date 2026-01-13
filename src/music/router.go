@@ -9,5 +9,7 @@ import (
 func SetRouter(r *gin.RouterGroup, service *Service, db *database.Database) {
 	c := NewController(service, db)
 	r.POST("music", c.Create)
-	r.GET("music", c.Stream)
+	r.GET("music", c.GetAll)
+	r.GET("music/:id", c.Stream)
+
 }

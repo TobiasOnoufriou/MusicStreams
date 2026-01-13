@@ -10,6 +10,7 @@ import (
 	"music/src/music"
 	"net/http"
 	"net/url"
+	"strings"
 	"time"
 
 	jwtmiddleware "github.com/auth0/go-jwt-middleware/v2"
@@ -70,7 +71,7 @@ func InitRoutes() {
 	v, err := validator.New(
 		keyFunc,
 		validator.RS256,
-		config.Auth.DomainURL,
+		config.Auth.DomainURL+"/",
 		[]string{config.Auth.AudienceURL},
 		validator.WithAllowedClockSkew(30*time.Second),
 	)
@@ -98,6 +99,9 @@ func AuthMiddleware(middleware *jwtmiddleware.JWTMiddleware) gin.HandlerFunc {
 			log.Println("Token validated")
 			if token, ok := r.Context().Value(jwtmiddleware.ContextKey{}).(*validator.ValidatedClaims); ok {
 				c.Set("jwt_claims", token.CustomClaims)
+
+				cleanUserID := strings.TrimPrefix(token.RegisteredClaims.Subject, "auth0|")
+				c.Set("user_id", cleanUserID)
 			}
 
 			c.Next()

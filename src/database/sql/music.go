@@ -10,7 +10,7 @@ import (
 
 func (s *Datastore) GetMusicByUserID(userID uuid.UUID) []*models.Music {
 	var music []*models.Music
-	rows, err := s.Conn.Query(`SELECT music_id, user_id, music_reference FROM music_directory WHERE user_id = $1`, userID)
+	rows, err := s.Conn.Query(`SELECT * FROM music_directory WHERE user_id = $1`, userID.String())
 	if err != nil {
 		return nil
 	}
@@ -33,9 +33,9 @@ func (s *Datastore) GetMusicByUserID(userID uuid.UUID) []*models.Music {
 	return music
 }
 
-func (s *Datastore) GetMusicByReference(reference string) *models.Music {
+func (s *Datastore) GetMusicByMusicID(musicID uuid.UUID) *models.Music {
 	var m *models.Music
-	err := s.Conn.QueryRow(`SELECT music_id, user_id, music_reference FROM music_directory WHERE music_reference = $1`, reference).Scan(&m.MusicID, &m.UserID, &m.MusicReference)
+	err := s.Conn.QueryRow(`SELECT music_id, user_id, music_reference FROM music_directory WHERE music_id = $1`, musicID).Scan(&m.MusicID, &m.UserID, &m.MusicReference)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil
 	}
