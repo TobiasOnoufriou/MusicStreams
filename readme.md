@@ -1,3 +1,4 @@
+[![Go](https://github.com/TobiasOnoufriou/MusicStreams/actions/workflows/go.yml/badge.svg?branch=main)](https://github.com/TobiasOnoufriou/MusicStreams/actions/workflows/go.yml)
 ### What is this project
 
 This project is an over-engineered filestorage system, to display skills of creating a web API.
