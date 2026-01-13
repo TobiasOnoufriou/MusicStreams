@@ -89,7 +89,7 @@ func InitRoutes() {
 	login.SetRouter(r, deps.GetLogin(), db)
 
 	if err := r.Run(); err != nil {
-		log.Fatalf("Error running gin router %w", err)
+		log.Fatalf("Error running gin router %v", err)
 	}
 }
 
