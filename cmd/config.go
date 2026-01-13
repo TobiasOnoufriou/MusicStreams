@@ -19,7 +19,7 @@ type Config struct {
 
 func NewConfig() *Config {
 	var c Config
-	file, err := os.ReadFile("config.yml")
+	file, err := os.ReadFile("./config.yml")
 	if err != nil {
 		log.Fatalf("Error finding config %v", err)
 	}
@@ -27,6 +27,18 @@ func NewConfig() *Config {
 	err = yaml.Unmarshal(file, &c)
 	if err != nil {
 		log.Fatalf("Error unmarshalling %v", err)
+	}
+
+	if c.Auth == nil {
+		log.Fatalf("Auth not populated")
+	}
+
+	if c.Database == nil {
+		log.Fatalf("Database not populated")
+	}
+
+	if c.Music == nil {
+		log.Fatalf("Music not populated")
 	}
 
 	return &c
