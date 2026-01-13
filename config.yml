@@ -1,8 +1,22 @@
 database:
-  username: "test"
-  password: "test"
-  name: "tests"
-  host: 127.0.0.1
-  port: 5432
+  username:
+  password:
+  name: 
+  host:
+  port:
+music:
+  cloud: true
+  bucket: music-storage
+  region: eu-west-1
+  endpoint: localhost:4566
+auth:
+  domainURL:
+  audienceURL:
+  cookieSecret: 
+  clientID: 
+  clientSecret: 
+  callbackURL: 
+  scopes: 
+    - profile
 web:
   port: 8080
