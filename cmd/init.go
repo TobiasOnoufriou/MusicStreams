@@ -53,6 +53,10 @@ func InitRoutes() {
 		fmt.Errorf("Error setting up auth %v", err)
 	}
 
+	if auth == nil {
+		fmt.Errorf("auth has not field")
+	}
+
 	deps := NewDependencies(db, auth)
 
 	// May not need this cookie for what i'm doing
@@ -89,7 +93,7 @@ func InitRoutes() {
 	login.SetRouter(r, deps.GetLogin(), db)
 
 	if err := r.Run(); err != nil {
-		log.Fatalf("Error running gin router %v", err)
+		log.Fatalf("Error running gin router %w", err)
 	}
 }
 
@@ -115,4 +119,11 @@ func AuthMiddleware(middleware *jwtmiddleware.JWTMiddleware) gin.HandlerFunc {
 			return
 		}
 	}
+}
+
+func LoggingMiddleware(logger log.Logger) func(http.Handler) http.Handler {
+	// return func(next http.Handler) http.Handler {
+
+	// }()
+	return nil
 }
