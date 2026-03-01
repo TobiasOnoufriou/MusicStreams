@@ -10,6 +10,7 @@ import (
 	"music/src/music"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 	"time"
 
@@ -19,7 +20,23 @@ import (
 	"github.com/gin-contrib/sessions"
 	"github.com/gin-contrib/sessions/cookie"
 	"github.com/gin-gonic/gin"
+	"github.com/prometheus/client_golang/prometheus"
+	"github.com/prometheus/client_golang/prometheus/promhttp"
 )
+
+var (
+	HttpRequestTotal = prometheus.NewCounterVec(prometheus.CounterOpts{
+		Name: "api_http_request_total",
+		Help: "Total number of requests processed by the API",
+	}, []string{"path", "status"})
+
+	HttpRequestErrorTotal = prometheus.NewCounterVec(prometheus.CounterOpts{
+		Name: "api_http_request_error_total",
+		Help: "Total number of errors returned by the API",
+	}, []string{"path", "status"})
+)
+
+var customRegistry = prometheus.NewRegistry()
 
 var customErrorHandler jwtmiddleware.ErrorHandler = func(w http.ResponseWriter, r *http.Request, err error) {
 	w.Header().Set("Content-Type", "application/json")
@@ -29,7 +46,7 @@ var customErrorHandler jwtmiddleware.ErrorHandler = func(w http.ResponseWriter, 
 
 	switch {
 	case errors.Is(err, jwtmiddleware.ErrJWTMissing):
-		status = http.StatusForbidden // or keep 401 if you prefer semantic correctness
+		status = http.StatusForbidden
 		message = "JWT token is missing"
 	case errors.Is(err, jwtmiddleware.ErrJWTInvalid):
 		status = http.StatusForbidden
@@ -45,7 +62,6 @@ var customErrorHandler jwtmiddleware.ErrorHandler = func(w http.ResponseWriter, 
 
 func InitRoutes() {
 	config := NewConfig()
-	//fmt.Print(config.Database.Host) // TODO: Remove when has functinality
 	db := NewDatbase(config.Database)
 
 	auth, err := auth.New(config.Auth)
@@ -60,7 +76,7 @@ func InitRoutes() {
 	store.Options(sessions.Options{
 		Path:     "/",
 		MaxAge:   86400 * 7,
-		Secure:   false, // Set to true in prod
+		Secure:   false,
 		SameSite: http.SameSiteLaxMode,
 	})
 
@@ -84,12 +100,40 @@ func InitRoutes() {
 	r := gin.Default()
 	r.Use(sessions.Sessions("music-store", store))
 
+	r.GET("/metrics", PrometheusHandler())
+	r.Use(LoggingMiddleware())
+	r.GET("/health", func(c *gin.Context) {
+		c.JSON(200, gin.H{
+			"message": "Up and running",
+		})
+	})
+
 	protected := r.Group("/api/v1", AuthMiddleware(middleware))
 	music.SetRouter(protected, deps.GetMusic(), db)
 	login.SetRouter(r, deps.GetLogin(), db)
 
 	if err := r.Run(); err != nil {
 		log.Fatalf("Error running gin router %v", err)
+	}
+}
+
+func PrometheusHandler() gin.HandlerFunc {
+	h := promhttp.HandlerFor(customRegistry, promhttp.HandlerOpts{})
+	return func(c *gin.Context) {
+		h.ServeHTTP(c.Writer, c.Request)
+	}
+}
+
+func LoggingMiddleware() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		path := c.Request.URL.Path
+		c.Next()
+		status := c.Writer.Status()
+		if status < 400 {
+			HttpRequestTotal.WithLabelValues(path, strconv.Itoa(status)).Inc()
+		} else {
+			HttpRequestErrorTotal.WithLabelValues(path, strconv.Itoa(status)).Inc()
+		}
 	}
 }
 
